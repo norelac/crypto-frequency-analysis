@@ -28,6 +28,7 @@ Seluruh spesifikasi proyek tersimpan di folder `docs/`:
 | [`docs/03-dataset-guide.md`](docs/03-dataset-guide.md) | Keputusan dataset/korpus, panduan unduh Leipzig Corpora, aturan *holdout split*, dan sitasi resmi. |
 | [`docs/04-team-and-workflow.md`](docs/04-team-and-workflow.md) | Pembagian peran & jobdesk tim, standar Git kolaborasi, pembagian presentasi, dan panduan penggunaan Graphify. |
 | [`docs/05-timeline-and-tasks.md`](docs/05-timeline-and-tasks.md) | Timeline pengerjaan harian (Tgl 17–21) dan daftar tugas milestone bertanda `[A]`, `[B]`, dan `[Shared]`. |
+| [`docs/WBS_dan_Timeline_Proyek.xlsx`](docs/WBS_dan_Timeline_Proyek.xlsx) | Spreadsheet WBS, tracker progres otomatis (Dashboard), Gantt chart harian Tgl 17–21 (PPT Tgl 20), & rencana branch Git. |
 
 ---
 
