@@ -4,27 +4,28 @@ Dokumen ini menetapkan kebijakan pemilihan dataset/korpus, prosedur pengolahan k
 
 ---
 
-## 1. Keputusan Dataset (Rekomendasi Utama)
+## 1. Keputusan Final Dataset: News-to-News (Leipzig Corpora Collection)
 
-**Keputusan yang Direkomendasikan: Leipzig Corpora Collection — Pasangan Domain Setara (*Apple-to-Apple*).**
+**Keputusan Resmi Tim:** Menggunakan pasangan korpus **News-to-News** dari **Leipzig Corpora Collection** (Bahasa Indonesia *News* & Bahasa Inggris *News*, ukuran setara `30K` atau `100K` kalimat).
 
-Mengapa dipilih **Leipzig Corpora Collection** dengan domain setara?
-1. **Metodologi Lebih Kuat**: Pada proyek versi lama, korpus Indonesia berasal dari *Wikipedia* sedangkan korpus Inggris berasal dari *News* (domain berbeda). Dengan menyamakan domain (**sama-sama News** atau **sama-sama Wikipedia**), perbandingan performa Bahasa Indonesia vs Bahasa Inggris di slide presentasi menjadi jauh lebih adil (*apple-to-apple*).
-2. **Data Baru & Otentik**: Menggunakan paket korpus yang berbeda menghasilkan model statistik dan kurva evaluasi baru yang sepenuhnya otentik untuk proyek tim ini.
-3. **Format Terstruktur & Cepat Diproses**: Format Leipzig (`nomor<TAB>kalimat`) bersih dari markup HTML dan dapat diproses oleh `build_reference.py` dalam hitungan detik.
-4. **Sitasi Akademis Jelas**: Sumber berasal dari Universitas Leipzig (LREC 2012) yang diakui luas dalam riset NLP/komputasi bahasa.
+Mengapa dipilih **News-to-News**?
+1. **Setara (*Apple-to-Apple*)**: Domain Bahasa Indonesia dan Bahasa Inggris sama-sama berita jurnalistik modern, sehingga perbandingan akurasi antar bahasa jauh lebih adil untuk dijelaskan di presentasi.
+2. **Bahasa Alami & Minim Bias Template**: Berbeda dengan korpus Wikipedia yang sering memuat kalimat template berulang (*stub* desa/biografi) dan nama tokoh/tempat asing, teks berita lebih representatif terhadap kalimat umum yang dipakai saat demo live dan lebih stabil pada teks pendek (`50–200` huruf).
+3. **Otentik & Cepat Diproses**: Menghasilkan model statistik dan hasil evaluasi baru yang sepenuhnya otentik dengan format Leipzig (`nomor<TAB>kalimat`) yang bersih dan mudah diproses.
+4. **Sitasi Akademis Jelas**: Sumber berasal dari Universitas Leipzig (LREC 2012).
 
-### Pilihan Pasangan Korpus yang Disarankan
+### Spesifikasi Unduhan Korpus
 
 Unduh dari portal resmi Leipzig Corpora Collection: https://wortschatz.uni-leipzig.de/en/download/
 
-| Prioritas | Bahasa Indonesia | Bahasa Inggris | Ukuran Disarankan | Alasan |
+| Status | Bahasa Indonesia | Bahasa Inggris | Ukuran | Catatan |
 |---|---|---|---|---|
-| **Pilihan 1 (Utama — News-to-News)** | Paket **News** terbaru (`Indonesian` → News) | Paket **News** terbaru (`English` → News) | `30K` kalimat *(atau `100K` untuk n-gram lebih kaya)* | Sama-sama gaya bahasa jurnalistik modern; struktur kalimat natural untuk uji enkripsi. |
-| **Pilihan 2 (Alternatif — Wiki-to-Wiki)** | Paket **Wikipedia** terbaru (`Indonesian` → Wikipedia) | Paket **Wikipedia** terbaru (`English` → Wikipedia) | `30K` atau `100K` kalimat | Sama-sama gaya bahasa ensiklopedis formal; tersedia luas di katalog Leipzig. |
-| **Fallback Aman (Jika waktu sangat mepet)** | `ind_wikipedia_2021_30K` | `eng_news_2023_30K` | `30K` kalimat | Sudah terbukti menghasilkan akurasi ~99–100% pada panjang 500–1000 huruf. |
+| **Keputusan Utama (News-to-News)** | `Indonesian` → paket **News** terbaru | `English` → paket **News** terbaru | `30K` *(atau `100K` untuk n-gram lebih kaya)* | Pilihan utama tim; pastikan ukuran kalimat ID dan EN sama. |
+| **Cadangan (Jika News tidak tersedia di ukuran sama)** | `Indonesian` → paket **Wikipedia** | `English` → paket **Wikipedia** | `30K` atau `100K` | Hanya dipakai bila katalog News sedang tidak lengkap. |
 
 > **Catatan Ukuran `30K` vs `100K`**: Paket `30K` (~3–4 MB) sudah sangat cukup untuk membangun tabel unigram, bigram, dan trigram yang akurat dengan waktu proses `< 5 detik`. Jika ingin model trigram lebih padat tanpa memberatkan laptop, `100K` (~10–14 MB) juga masih sangat ringan.
+
+> **Alasan Siap Pakai untuk Slide Presentasi:** *"Kami menggunakan pasangan korpus berita (News-to-News) dari Leipzig Corpora Collection agar domain Bahasa Indonesia dan Bahasa Inggris setara (apple-to-apple), mencerminkan penggunaan bahasa alami modern, serta meminimalkan bias nama asing dan kalimat template yang sering muncul di korpus ensiklopedia."*
 
 ---
 
