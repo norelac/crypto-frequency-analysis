@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Raw corpus files (do not commit large raw datasets)
+data/corpus/*
+!data/corpus/.gitkeep
+
+# Graphify local cache & generated artifacts
+graphify-out/
+.graphify/
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
