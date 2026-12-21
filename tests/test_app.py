@@ -256,9 +256,10 @@ class TestStreamlitAppSmoke:
         at.run()
         assert len(at.exception) == 0
 
-        # Pastikan seluruh 26 sel editor manual tersedia pada layout 4x7
+        # Pastikan seluruh 26 widget selectbox editor manual ter-render pada layout 4x7
+        selectbox_labels = {box.label for box in at.selectbox}
         for ch in string.ascii_uppercase:
-            assert f"map_cell_{ch}" in at.session_state
+            assert f"Pemetaan {ch}" in selectbox_labels
 
         method_box = next(
             box for box in at.selectbox if box.label == "Metode Pemecahan Otomatis"
@@ -270,12 +271,25 @@ class TestStreamlitAppSmoke:
         assert at.session_state["last_auto_result"] is not None
         assert at.session_state["last_auto_key"] != ""
 
-        send_btn = next(
+        send_tab1_btn = next(
             btn
             for btn in at.button
             if btn.label == "Kirim Ciphertext ke Tab Analisis & Pecahkan →"
         )
-        send_btn.click().run()
+        send_tab1_btn.click().run()
+        assert len(at.exception) == 0
+        assert at.session_state["last_auto_result"] is None
+        assert at.session_state["last_auto_key"] == ""
+
+        # Uji juga tombol kirim dari Tab 2 ("Kirim ke Tab Pecahkan →")
+        crack_btn = next(btn for btn in at.button if btn.label == "Pecahkan Otomatis")
+        crack_btn.click().run()
+        assert at.session_state["last_auto_result"] is not None
+
+        send_tab2_btn = next(
+            btn for btn in at.button if btn.label == "Kirim ke Tab Pecahkan →"
+        )
+        send_tab2_btn.click().run()
         assert len(at.exception) == 0
         assert at.session_state["last_auto_result"] is None
         assert at.session_state["last_auto_key"] == ""
