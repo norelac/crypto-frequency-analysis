@@ -31,40 +31,40 @@ Centang `[x]` setelah lulus tes dan PR di-merge ke `main`.
 - **Selesai jika:** `pip install -r requirements.txt` dan `pytest -q` berjalan tanpa error.
 
 ### M1 — Pipeline Data & Referensi *(Hari 1)*
-- [ ] `[B]` Unduh korpus ID & EN dari Leipzig Corpora Collection ke `data/corpus/`.
-- [ ] `[B]` Implementasi `scripts/build_reference.py` (`--format leipzig|plain`, 10% holdout, add-one smoothing).
-- [ ] `[B]` Implementasi `src/reference.py` (`load_reference`, `validate_reference`) + `tests/test_reference.py`.
-- [ ] `[B]` Hasilkan `data/ref_id.json`, `data/ref_en.json`, `data/samples/holdout_id.txt`, `data/samples/holdout_en.txt`, dan catat metadata di `data/SUMBER_KORPUS.md`.
+- [x] `[B]` Unduh korpus ID & EN dari Leipzig Corpora Collection ke `data/corpus/`.
+- [x] `[B]` Implementasi `scripts/build_reference.py` (`--format leipzig|plain`, 10% holdout, add-one smoothing).
+- [x] `[B]` Implementasi `src/reference.py` (`load_reference`, `validate_reference`) + `tests/test_reference.py`.
+- [x] `[B]` Hasilkan `data/ref_id.json`, `data/ref_en.json`, `data/samples/holdout_id.txt`, `data/samples/holdout_en.txt`, dan catat metadata di `data/SUMBER_KORPUS.md`.
 - **Selesai jika:** Tes lulus; unigram tertinggi EN = `E`, ID = `A`.
 
 ### M2 — Modul Cipher & Analisis *(Hari 1)*
-- [ ] `[A]` Implementasi `src/cipher.py` (Caesar, Substitusi acak dengan `seed`, preservasi case & tanda baca) + `tests/test_cipher.py`.
-- [ ] `[A]` Implementasi `src/analysis.py` (`clean_text`, `letter_frequencies`, `ngram_counts`, `top_ngrams`, `chi_square`, `index_of_coincidence`) + `tests/test_analysis.py`.
+- [x] `[A]` Implementasi `src/cipher.py` (Caesar, Substitusi acak dengan `seed`, preservasi case & tanda baca) + `tests/test_cipher.py`.
+- [x] `[A]` Implementasi `src/analysis.py` (`clean_text`, `letter_frequencies`, `ngram_counts`, `top_ngrams`, `chi_square`, `index_of_coincidence`) + `tests/test_analysis.py`.
 - **Selesai jika:** Round-trip enkripsi-dekripsi lulus dan hitungan manual statistik cocok.
 
 ### M3 — Mesin Pemecah / Cracker *(Hari 2)*
-- [ ] `[A]` Implementasi `crack_caesar(ciphertext, lang)` memakai Chi-square.
-- [ ] `[A]` Implementasi `frequency_guess(ciphertext, lang)` berbasis peringkat unigram.
-- [ ] `[A]` Implementasi `hill_climb(ciphertext, lang, restarts, iterations, seed)` berbasis skor bigram + trigram.
-- [ ] `[A]` Implementasi `detect_language(ciphertext)`.
-- [ ] `[A]` Tulis `tests/test_cracker.py` dan verifikasi kecepatan 1.000 huruf `< 10 detik`.
+- [x] `[A]` Implementasi `crack_caesar(ciphertext, lang)` memakai Chi-square.
+- [x] `[A]` Implementasi `frequency_guess(ciphertext, lang)` berbasis peringkat unigram.
+- [x] `[A]` Implementasi `hill_climb(ciphertext, lang, restarts, iterations, seed)` berbasis skor bigram + trigram.
+- [x] `[A]` Implementasi `detect_language(ciphertext)`.
+- [x] `[A]` Tulis `tests/test_cracker.py` dan verifikasi kecepatan 1.000 huruf `< 10 detik`.
 - **Selesai jika:** AC1 (Caesar 100%) tercapai dan Hill Climbing mengungguli `frequency_guess`.
 
 ### M4 — Aplikasi Streamlit 4 Tab *(Hari 2 – Hari 3)*
-- [ ] `[B]` Bangun Tab 1 (Enkripsi) & Tab 2 (Analisis: bar chart perbandingan frekuensi, top bigram/trigram, Chi-square, IC).
-- [ ] `[B]` Bangun Tab 3 (Pecahkan: auto-crack, deteksi bahasa, editor pemetaan manual, deteksi bentrok huruf, swap & reset).
-- [ ] `[B]` Bangun Tab 4 (Evaluasi: tabel ringkasan dan grafik dari `results/`).
-- [ ] `[B]` Tulis `tests/test_app.py` (uji fungsi helper UI & pemetaan manual).
+- [x] `[B]` Bangun Tab 1 (Enkripsi) & Tab 2 (Analisis: bar chart perbandingan frekuensi, top bigram/trigram, Chi-square, IC).
+- [x] `[B]` Bangun Tab 3 (Pecahkan: auto-crack, deteksi bahasa, editor pemetaan manual, deteksi bentrok huruf, swap & reset).
+- [x] `[B]` Bangun Tab 4 (Evaluasi: tabel ringkasan dan grafik dari `results/`).
+- [x] `[B]` Tulis `tests/test_app.py` (uji fungsi helper UI & pemetaan manual).
 - **Selesai jika:** `streamlit run src/app.py` berjalan lancar tanpa error dan keempat tab teruji manual (ID & EN).
 
 ### M5 — Evaluasi Empiris *(Hari 3)*
-- [ ] `[A]` Implementasi `scripts/evaluate.py` (mode `--quick` dan penuh `N=20`, panjang `50/100/200/500/1000`, seed tetap) + `tests/test_evaluate.py`.
-- [ ] `[A]` Jalankan evaluasi nyata pada data holdout → hasilkan `results/evaluation.csv`, `results/summary.csv`, dan `results/accuracy_vs_length.png`.
+- [x] `[A]` Implementasi `scripts/evaluate.py` (mode `--quick` dan penuh `N=20`, panjang `50/100/200/500/1000`, seed tetap) + `tests/test_evaluate.py`.
+- [x] `[A]` Jalankan evaluasi nyata pada data holdout → hasilkan `results/evaluation.csv`, `results/summary.csv`, dan `results/accuracy_vs_length.png`.
 - **Selesai jika:** Seluruh file hasil evaluasi terbuat dari eksekusi nyata dan AC2 diukur secara transparan.
 
 ### M6 — Finalisasi, QA & Presentasi *(Hari 4 – Hari 5)*
-- [ ] `[B]` Buat `results/RINGKASAN.md` (tabel otomatis dari `summary.csv`, temuan utama, keterbatasan) dan finalisasi `README.md`.
-- [ ] `[Shared]` Cross-review seluruh PR, jalankan `ruff format .`, `ruff check .`, dan `pytest -q` hingga 100% bersih.
+- [x] `[B]` Buat `results/RINGKASAN.md` (tabel otomatis dari `summary.csv`, temuan utama, keterbatasan) dan finalisasi `README.md`.
+- [x] `[Shared]` Cross-review seluruh PR, jalankan `ruff format .`, `ruff check .`, dan `pytest -q` hingga 100% bersih.
 - [ ] `[Shared]` *(Opsional)* Jalankan Graphify untuk meninjau grafik dependensi dan bahan visual arsitektur.
 - [ ] `[Shared]` Finalisasi slide presentasi, uji *fresh clone* di laptop demo, dan gladi bersih tanya-jawab.
 - **Selesai jika:** AC1–AC5 terpenuhi dan Code Freeze selesai pada malam Tgl 20.
