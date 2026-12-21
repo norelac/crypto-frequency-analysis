@@ -9,6 +9,8 @@ import pytest
 
 from scripts import evaluate as ev
 from src.analysis import clean_text
+from src.cipher import caesar_encrypt
+from src.cracker import crack_caesar
 
 
 class TestCharacterAccuracy:
@@ -174,3 +176,16 @@ class TestEndToEndQuickEvaluation:
         # Determinisme penuh untuk seed tetap (akurasi dan metadata identik)
         cols = ["lang", "length", "sample_id", "seed", "method", "accuracy"]
         pd.testing.assert_frame_equal(eval_a[cols], eval_b[cols])
+
+    @pytest.mark.parametrize("lang", ["id", "en"])
+    def test_ac1_caesar_100_percent_on_real_holdout_all_shifts(self, lang: str) -> None:
+        holdout_path = Path("data/samples") / f"holdout_{lang}.txt"
+        sample = ev.extract_holdout_samples(holdout_path, lengths=[200], n_samples=1)[
+            200
+        ][0]
+        assert len(clean_text(sample)) == 200
+        for shift in range(26):
+            ciphertext = caesar_encrypt(sample, shift)
+            found_shift, plaintext = crack_caesar(ciphertext, lang)
+            assert found_shift == shift
+            assert plaintext == sample

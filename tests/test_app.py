@@ -147,6 +147,44 @@ class TestDataAndChartHelpers:
         fig = app.build_frequency_chart(cipher_freqs, ref_unigram, "id")
         try:
             assert isinstance(fig, matplotlib.figure.Figure)
+            assert len(fig.axes) == 1
+        finally:
+            plt.close(fig)
+
+    def test_build_frequency_chart_sorted_mirror_mode(self) -> None:
+        cipher_freqs = {ch: 0.0 for ch in string.ascii_uppercase}
+        cipher_freqs["Q"] = 50.0
+        cipher_freqs["Z"] = 30.0
+        cipher_freqs["M"] = 20.0
+
+        ref_unigram = {ch: 0.0 for ch in string.ascii_uppercase}
+        ref_unigram["A"] = 45.0
+        ref_unigram["N"] = 35.0
+        ref_unigram["E"] = 20.0
+
+        fig = app.build_frequency_chart(
+            cipher_freqs, ref_unigram, "id", sort_by_freq=True
+        )
+        try:
+            assert isinstance(fig, matplotlib.figure.Figure)
+            assert len(fig.axes) == 2
+            top_labels = [tick.get_text() for tick in fig.axes[0].get_xticklabels()]
+            bottom_labels = [tick.get_text() for tick in fig.axes[1].get_xticklabels()]
+            assert top_labels[:3] == ["Q", "Z", "M"]
+            assert bottom_labels[:3] == ["A", "N", "E"]
+            assert bool(fig.axes[1].yaxis_inverted()) is True
+        finally:
+            plt.close(fig)
+
+    def test_build_frequency_chart_sorted_zero_freqs_deterministic(self) -> None:
+        zeros = {ch: 0.0 for ch in string.ascii_uppercase}
+        fig = app.build_frequency_chart(zeros, zeros, "en", sort_by_freq=True)
+        try:
+            assert len(fig.axes) == 2
+            top_labels = [tick.get_text() for tick in fig.axes[0].get_xticklabels()]
+            bottom_labels = [tick.get_text() for tick in fig.axes[1].get_xticklabels()]
+            assert top_labels == list(string.ascii_uppercase)
+            assert bottom_labels == list(string.ascii_uppercase)
         finally:
             plt.close(fig)
 
@@ -209,3 +247,49 @@ class TestStreamlitAppSmoke:
         reset_btn.click().run()
         assert len(at.exception) == 0
         assert all(val == "" for val in at.session_state["manual_mapping"].values())
+
+    def test_sending_new_ciphertext_clears_stale_auto_crack_state(self) -> None:
+        from streamlit.testing.v1 import AppTest
+
+        app_path = Path(__file__).resolve().parent.parent / "src" / "app.py"
+        at = AppTest.from_file(app_path, default_timeout=20)
+        at.run()
+        assert len(at.exception) == 0
+
+        # Pastikan seluruh 26 widget selectbox editor manual ter-render pada layout 4x7
+        selectbox_labels = {box.label for box in at.selectbox}
+        for ch in string.ascii_uppercase:
+            assert f"Pemetaan {ch}" in selectbox_labels
+
+        method_box = next(
+            box for box in at.selectbox if box.label == "Metode Pemecahan Otomatis"
+        )
+        method_box.select("Caesar Cipher").run()
+
+        crack_btn = next(btn for btn in at.button if btn.label == "Pecahkan Otomatis")
+        crack_btn.click().run()
+        assert at.session_state["last_auto_result"] is not None
+        assert at.session_state["last_auto_key"] != ""
+
+        send_tab1_btn = next(
+            btn
+            for btn in at.button
+            if btn.label == "Kirim Ciphertext ke Tab Analisis & Pecahkan →"
+        )
+        send_tab1_btn.click().run()
+        assert len(at.exception) == 0
+        assert at.session_state["last_auto_result"] is None
+        assert at.session_state["last_auto_key"] == ""
+
+        # Uji juga tombol kirim dari Tab 2 ("Kirim ke Tab Pecahkan →")
+        crack_btn = next(btn for btn in at.button if btn.label == "Pecahkan Otomatis")
+        crack_btn.click().run()
+        assert at.session_state["last_auto_result"] is not None
+
+        send_tab2_btn = next(
+            btn for btn in at.button if btn.label == "Kirim ke Tab Pecahkan →"
+        )
+        send_tab2_btn.click().run()
+        assert len(at.exception) == 0
+        assert at.session_state["last_auto_result"] is None
+        assert at.session_state["last_auto_key"] == ""

@@ -192,8 +192,62 @@ def build_frequency_chart(
     cipher_freqs: dict[str, float],
     ref_unigram: dict[str, float],
     lang: str,
+    sort_by_freq: bool = False,
 ) -> plt.Figure:
     """Membuat grafik batang perbandingan frekuensi huruf ciphertext vs referensi."""
+    if sort_by_freq:
+        cipher_letters = sorted(
+            ALPHABET, key=lambda ch: (-cipher_freqs.get(ch, 0.0), ch)
+        )
+        ref_letters = sorted(ALPHABET, key=lambda ch: (-ref_unigram.get(ch, 0.0), ch))
+        cipher_vals = [cipher_freqs.get(ch, 0.0) for ch in cipher_letters]
+        ref_vals = [ref_unigram.get(ch, 0.0) for ch in ref_letters]
+
+        positions = list(range(len(ALPHABET)))
+        max_val = max(max(cipher_vals, default=0.0), max(ref_vals, default=0.0), 1.0)
+        y_limit = max_val * 1.15
+
+        fig, (ax_top, ax_bottom) = plt.subplots(2, 1, figsize=(11, 5.6), sharex=False)
+        ax_top.bar(
+            positions,
+            cipher_vals,
+            width=0.65,
+            label="Ciphertext (urut % tertinggi)",
+            color="#f59e0b",
+        )
+        ax_top.set_xticks(positions)
+        ax_top.set_xticklabels(cipher_letters, fontweight="bold")
+        ax_top.set_ylim(0.0, y_limit)
+        ax_top.set_ylabel("Ciphertext (%)")
+        ax_top.set_title(
+            f"Perbandingan Frekuensi Terurut (Mode Cermin): Ciphertext vs Referensi {lang.upper()}"
+        )
+        ax_top.grid(axis="y", linestyle="--", alpha=0.35)
+        ax_top.legend(loc="upper right")
+        ax_top.spines["top"].set_visible(False)
+        ax_top.spines["right"].set_visible(False)
+
+        ax_bottom.bar(
+            positions,
+            ref_vals,
+            width=0.65,
+            label=f"Referensi {lang.upper()} (urut % tertinggi)",
+            color="#2563eb",
+        )
+        ax_bottom.set_xticks(positions)
+        ax_bottom.set_xticklabels(ref_letters, fontweight="bold")
+        ax_bottom.xaxis.tick_top()
+        ax_bottom.set_ylim(0.0, y_limit)
+        ax_bottom.invert_yaxis()
+        ax_bottom.set_ylabel(f"Referensi {lang.upper()} (%)")
+        ax_bottom.grid(axis="y", linestyle="--", alpha=0.35)
+        ax_bottom.legend(loc="lower right")
+        ax_bottom.spines["bottom"].set_visible(False)
+        ax_bottom.spines["right"].set_visible(False)
+
+        fig.tight_layout(h_pad=1.4)
+        return fig
+
     letters = list(ALPHABET)
     cipher_vals = [cipher_freqs.get(ch, 0.0) for ch in letters]
     ref_vals = [ref_unigram.get(ch, 0.0) for ch in letters]
@@ -321,6 +375,12 @@ def _on_reset_mapping() -> None:
     _set_manual_mapping(empty_mapping())
 
 
+def _clear_auto_crack_state() -> None:
+    """Menghapus hasil pemecahan otomatis lama saat ciphertext baru dikirim ke Tab 3."""
+    st.session_state["last_auto_key"] = ""
+    st.session_state["last_auto_result"] = None
+
+
 def _render_encrypt_tab() -> None:
     """Merender Tab 1: Enkripsi Caesar dan Substitusi Monoalfabetik."""
     st.subheader("Enkripsi Pesan")
@@ -409,6 +469,7 @@ def _render_encrypt_tab() -> None:
     ):
         st.session_state["analysis_ciphertext"] = ciphertext
         st.session_state["crack_ciphertext"] = ciphertext
+        _clear_auto_crack_state()
         st.success("Ciphertext sudah disalin ke Tab **Analisis** dan Tab **Pecahkan**.")
 
 
@@ -434,6 +495,7 @@ def _render_analysis_tab() -> None:
 
     if st.button("Kirim ke Tab Pecahkan →"):
         st.session_state["crack_ciphertext"] = ciphertext
+        _clear_auto_crack_state()
         st.success("Ciphertext disalin ke Tab **Pecahkan**.")
 
     cleaned = clean_text(ciphertext)
@@ -460,7 +522,17 @@ def _render_analysis_tab() -> None:
             "IC rendah (~0.038 mengindikasikan distribusi mendekati acak atau teks terlalu pendek)."
         )
 
-    fig = build_frequency_chart(cipher_freqs, ref["unigram"], lang_choice)
+    chart_order = st.radio(
+        "Urutan Grafik Frekuensi",
+        options=["Urut A–Z", "Urut % Tertinggi (Mode Cermin)"],
+        horizontal=True,
+    )
+    fig = build_frequency_chart(
+        cipher_freqs,
+        ref["unigram"],
+        lang_choice,
+        sort_by_freq=(chart_order == "Urut % Tertinggi (Mode Cermin)"),
+    )
     st.pyplot(fig, width="stretch")
     plt.close(fig)
 
@@ -649,10 +721,11 @@ def _render_crack_tab() -> None:
         st.warning(f"Terjadi bentrok/duplikasi huruf plaintext: {detail}")
 
     options = ["", *ALPHABET]
-    for row_start in (0, 13):
-        cols = st.columns(13)
-        for offset in range(13):
-            cipher_ch = ALPHABET[row_start + offset]
+    cols_per_row = 7
+    for row_start in range(0, len(ALPHABET), cols_per_row):
+        row_letters = ALPHABET[row_start : row_start + cols_per_row]
+        cols = st.columns(cols_per_row)
+        for offset, cipher_ch in enumerate(row_letters):
             is_present = cipher_ch in present_letters
             is_mapped = bool(current_mapping.get(cipher_ch))
             badge = (
